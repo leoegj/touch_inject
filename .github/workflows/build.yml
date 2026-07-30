@@ -10,22 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install dependencies
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y gcc-aarch64-linux-gnu libelf-dev bc bison flex
-      - name: Setup GKI kernel source
-        run: |
-          git clone --depth=1 -b android13-5.15 https://github.com/feicong/kernel-build /tmp/gki 2>&1 | tail -1 ||           git clone --depth=1 -b android13-5.15 https://github.com/feicong/gki-kernel /tmp/gki 2>&1 | tail -1 ||           git clone --depth=1 -b android13-5.15 https://android.googlesource.com/kernel/common /tmp/gki 2>&1 | tail -1
-          ls /tmp/gki/Makefile 2>&1
-      - name: Build module
-        run: |
-          export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
-          cd /tmp/gki && make defconfig && make modules_prepare
-          cd $GITHUB_WORKSPACE
-          make -C /tmp/gki M=$GITHUB_WORKSPACE modules
-      - name: Upload
+      - name: Build kernel module
+        uses: feicong/android-kernel-build-action@main
+        with:
+          arch: aarch64
+          tag: android13-5.15
+          module-name: touch_inject
+          module-path: .
+      - name: Upload .ko
         uses: actions/upload-artifact@v4
         with:
           name: touch_inject.ko
-          path: ./*.ko
+          path: ./output/*touch_inject*.ko
