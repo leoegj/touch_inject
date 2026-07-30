@@ -6,8 +6,21 @@ on:
   workflow_dispatch:
 
 jobs:
+  upload-artifact:
+    name: Upload module source
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload source
+        uses: actions/upload-artifact@v4
+        with:
+          name: touch_inject
+          path: .
+
   build:
-    runs-on: ubuntu-latest
+    name: Build GKI module
+    runs-on: ubuntu-24.04
+    needs: upload-artifact
     steps:
       - uses: actions/checkout@v4
       - name: Build kernel module
@@ -16,7 +29,7 @@ jobs:
           arch: aarch64
           tag: android13-5.15
           module-name: touch_inject
-          module-path: .
+          module-path: touch_inject
       - name: Upload .ko
         uses: actions/upload-artifact@v4
         with:
